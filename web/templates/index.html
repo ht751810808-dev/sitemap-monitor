@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sitemap Monitor</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: hsl(240 10% 3.9%);
+      --fg: hsl(0 0% 98%);
+      --card: hsl(240 10% 10%);
+      --border: hsl(240 3.7% 15.9%);
+      --border-hover: hsl(240 3.7% 25%);
+      --muted: hsl(240 3.7% 15.9%);
+      --muted-fg: hsl(240 5% 64.9%);
+      --accent: hsl(256 75% 55%);
+      --accent-light: hsl(256 75% 65%);
+      --success: hsl(142 76% 36%);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+
+    .header nav {
+      display: flex;
+      gap: 16px;
+    }
+
+    .header nav a {
+      color: var(--muted-fg);
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .header nav a:hover,
+    .header nav a.active {
+      color: var(--fg);
+      background: var(--muted);
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--accent-light);
+    }
+
+    .stat-label {
+      color: var(--muted-fg);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    /* Section */
+    .section {
+      margin-bottom: 40px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Site Grid */
+    .site-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .site-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .site-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .site-domain {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+
+    .site-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted-fg);
+    }
+
+    .site-meta span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Game List */
+    .game-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .game-card {
+      background: var(--muted);
+      border-radius: 6px;
+      padding: 12px 16px;
+      transition: all 0.2s;
+    }
+
+    .game-card:hover {
+      background: var(--border);
+    }
+
+    .game-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game-meta {
+      font-size: 12px;
+      color: var(--muted-fg);
+      margin-top: 4px;
+    }
+
+    /* Add Site Form */
+    .add-site-form {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .add-site-form input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--fg);
+      font-size: 14px;
+    }
+
+    .add-site-form input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .add-site-form button {
+      padding: 10px 20px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .add-site-form button:hover {
+      background: var(--accent-light);
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-seed {
+      background: var(--accent);
+      color: white;
+    }
+
+    .badge-new {
+      background: var(--success);
+      color: white;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--muted-fg);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>🎮 Sitemap Monitor</h1>
+      <nav>
+        <a href="/" class="active">Dashboard</a>
+        <a href="/sites">Sites</a>
+        <a href="/games">Games</a>
+      </nav>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="totalGames">{{ stats.total_games }}</div>
+        <div class="stat-label">Total Games</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalSites">{{ stats.total_sites }}</div>
+        <div class="stat-label">Monitored Sites</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--success);" id="newToday">{{ stats.new_today or 0 }}</div>
+        <div class="stat-label">New Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="newThisWeek">{{ stats.new_this_week }}</div>
+        <div class="stat-label">New This Week</div>
+      </div>
+    </div>
+
+    <!-- Add Site -->
+    <div class="section">
+      <div class="section-title">
+        <span>Add New Site</span>
+      </div>
+      <div class="add-site-form">
+        <input type="text" id="newDomain" placeholder="Enter domain (e.g., example.com)" />
+        <button onclick="addSite()">Add</button>
+      </div>
+    </div>
+
+    <!-- Monitored Sites -->
+    <div class="section">
+      <div class="section-title">
+        <span>Monitored Sites</span>
+        <a href="/sites" style="color: var(--accent-light); text-decoration: none; font-size: 14px;">View all →</a>
+      </div>
+      <div class="site-grid" id="siteGrid">
+        {% for site in sites[:12] %}
+        <div class="site-card" title="{{ site.domain }}">
+          <div class="site-domain">{{ site.domain }}</div>
+          <div class="site-meta">
+            <span>🎮 {{ site.game_count }} games</span>
+            <span>📄 {{ site.total_urls or 0 }} URLs</span>
+            {% if site.is_seed %}
+            <span class="badge badge-seed">Seed</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recent Games -->
+    <div class="section">
+      <div class="section-title">
+        <span>Recently Discovered Games</span>
+        <a href="/games" style="color: var(--accent-light); text-decoration: none; font-size: 14px;">View all →</a>
+      </div>
+      <div class="game-list" id="gameList">
+        {% for game in recent_games[:50] %}
+        <div class="game-card">
+          <div class="game-name" title="{{ game.name }}">{{ game.name }}</div>
+          <div class="game-meta">{{ game.site_domain }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Today's New Games -->
+    {% if today_games %}
+    <div class="section">
+      <div class="section-title">
+        <span style="color: var(--success);">🆕 Today's New Games ({{ today_games|length }})</span>
+        <a href="/games" style="color: var(--accent-light); text-decoration: none; font-size: 14px;">View all →</a>
+      </div>
+      <div class="game-list" id="todayGameList">
+        {% for game in today_games[:50] %}
+        <div class="game-card" style="border: 1px solid var(--success);">
+          <div class="game-name" title="{{ game.name }}">{{ game.name }}</div>
+          <div class="game-meta">{{ game.site_domain }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Footer -->
+    <div class="footer">
+      Sitemap Monitor — Track game discoveries across the web
+    </div>
+  </div>
+
+  <script>
+    async function addSite() {
+      const input = document.getElementById('newDomain');
+      const domain = input.value.trim();
+
+      if (!domain) {
+        alert('Please enter a domain');
+        return;
+      }
+
+      const button = event.target;
+      button.disabled = true;
+      button.textContent = 'Adding...';
+
+      try {
+        const response = await fetch('/api/add-site', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert(`Added ${domain} to monitoring!`);
+          input.value = '';
+          location.reload();
+        } else {
+          alert(result.error || 'Failed to add site');
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Add';
+      }
+    }
+
+    // Auto-refresh stats every 30 seconds
+    setInterval(async () => {
+      try {
+        const res = await fetch('/api/stats');
+        const stats = await res.json();
+        document.getElementById('totalGames').textContent = stats.total_games;
+        document.getElementById('totalSites').textContent = stats.total_sites;
+        document.getElementById('newThisWeek').textContent = stats.new_this_week;
+        document.getElementById('newToday').textContent = stats.new_today || 0;
+      } catch (e) {}
+    }, 30000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Games - Sitemap Monitor</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: hsl(240 10% 3.9%);
+      --fg: hsl(0 0% 98%);
+      --card: hsl(240 10% 10%);
+      --border: hsl(240 3.7% 15.9%);
+      --border-hover: hsl(240 3.7% 25%);
+      --muted: hsl(240 3.7% 15.9%);
+      --muted-fg: hsl(240 5% 64.9%);
+      --accent: hsl(256 75% 55%);
+      --accent-light: hsl(256 75% 65%);
+      --success: hsl(142 76% 36%);
+      --success-light: hsl(142 76% 45%);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      color: var(--fg);
+      background: var(--bg);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .header nav {
+      display: flex;
+      gap: 16px;
+    }
+
+    .header nav a {
+      color: var(--muted-fg);
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .header nav a:hover,
+    .header nav a.active {
+      color: var(--fg);
+      background: var(--muted);
+    }
+
+    /* Date Filter */
+    .date-filter {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .date-filter label {
+      color: var(--muted-fg);
+      font-size: 14px;
+    }
+
+    .date-filter input[type="date"],
+    .date-filter select {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--fg);
+      font-size: 14px;
+    }
+
+    .date-filter button {
+      padding: 10px 20px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .date-filter button:hover {
+      background: var(--accent-light);
+    }
+
+    .date-filter button.active {
+      background: var(--success);
+    }
+
+    /* Today's Games Banner */
+    .today-banner {
+      background: linear-gradient(135deg, var(--success), var(--accent));
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .today-banner h2 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .today-banner .count {
+      font-size: 36px;
+      font-weight: 700;
+    }
+
+    .filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .filters input {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--fg);
+      font-size: 14px;
+    }
+
+    .filters input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .game-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .game-card.new-today {
+      border-color: var(--success);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
+    }
+
+    .new-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--success);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+
+    .game-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game-url {
+      font-size: 13px;
+      color: var(--accent-light);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game-url:hover {
+      text-decoration: underline;
+    }
+
+    .game-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted-fg);
+    }
+
+    .no-games {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted-fg);
+    }
+
+    .footer {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--muted-fg);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎮 Games</h1>
+      <nav>
+        <a href="/">Dashboard</a>
+        <a href="/sites">Sites</a>
+        <a href="/games" class="active">Games</a>
+      </nav>
+    </div>
+
+    <!-- Today's Games Banner -->
+    <div class="today-banner">
+      <div>
+        <h2>🆕 Today's New Games</h2>
+        <p style="color: rgba(255,255,255,0.8); font-size: 14px; margin-top: 4px;">
+          Games discovered from sitemaps today
+        </p>
+      </div>
+      <div class="count" id="todayCount">-</div>
+    </div>
+
+    <!-- Date Filter -->
+    <div class="date-filter">
+      <label>Quick Select:</label>
+      <button onclick="loadDate('today')" id="btn-today" class="active">Today</button>
+      <button onclick="loadDate('yesterday')" id="btn-yesterday">Yesterday</button>
+      <button onclick="loadDate('7days')" id="btn-7days">Last 7 Days</button>
+      <button onclick="loadDate('all')" id="btn-all">All Games</button>
+      <span style="flex: 1;"></span>
+      <label for="datePick">Specific Date:</label>
+      <input type="date" id="datePick" onchange="loadSpecificDate()" />
+    </div>
+
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search games..." onkeyup="filterGames()" />
+      <input type="text" id="siteFilter" placeholder="Filter by site..." onkeyup="filterGames()" />
+    </div>
+
+    <div class="game-grid" id="gameGrid">
+      <!-- Games will be loaded here -->
+    </div>
+
+    <div class="no-games" id="noGames" style="display: none;">
+      <h2>No games found for this date</h2>
+      <p>Games discovered from sitemap crawls will appear here</p>
+    </div>
+
+    <div class="footer">
+      Sitemap Monitor — Track game discoveries across the web
+    </div>
+  </div>
+
+  <script>
+    let currentGames = [];
+
+    // Load today's games by default
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('datePick').valueAsDate = new Date();
+      loadDate('today');
+    });
+
+    async function loadDate(period) {
+      // Update active button
+      document.querySelectorAll('.date-filter button').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById(`btn-${period}`);
+      if (btn) btn.classList.add('active');
+
+      let url;
+      if (period === 'today') {
+        url = '/api/today-games?limit=500';
+      } else if (period === 'yesterday') {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        url = `/api/games-by-date?date=${yesterday.toISOString().split('T')[0]}&limit=500`;
+      } else if (period === '7days') {
+        url = '/api/recent-games?days=7&limit=500';
+      } else {
+        url = '/api/games?limit=500';
+      }
+
+      const res = await fetch(url);
+      const games = await res.json();
+      renderGames(games, period === 'today');
+    }
+
+    async function loadSpecificDate() {
+      const dateInput = document.getElementById('datePick');
+      const date = dateInput.value;
+      if (!date) return;
+
+      document.querySelectorAll('.date-filter button').forEach(b => b.classList.remove('active'));
+
+      const res = await fetch(`/api/games-by-date?date=${date}&limit=500`);
+      const games = await res.json();
+      renderGames(games, false);
+    }
+
+    function renderGames(games, isToday = false) {
+      currentGames = games;
+      const grid = document.getElementById('gameGrid');
+      const noGames = document.getElementById('noGames');
+      const todayCount = document.getElementById('todayCount');
+
+      // Update today count
+      if (isToday) {
+        todayCount.textContent = games.length;
+      }
+
+      if (games.length === 0) {
+        grid.style.display = 'none';
+        noGames.style.display = 'block';
+        return;
+      }
+
+      grid.style.display = 'grid';
+      noGames.style.display = 'none';
+
+      grid.innerHTML = games.map(game => {
+        const isNew = isToday;
+        const firstSeen = game.first_seen_at ? game.first_seen_at.split(' ')[0] : '?';
+        return `
+          <div class="game-card ${isNew ? 'new-today' : ''}" data-name="${game.name.toLowerCase()}" data-site="${game.site_domain.toLowerCase()}">
+            ${isNew ? '<span class="new-badge">NEW</span>' : ''}
+            <div class="game-name" title="${game.name}">${game.name}</div>
+            <a href="${game.url}" class="game-url" target="_blank" rel="noopener">${game.url}</a>
+            <div class="game-meta">
+              <span>${game.site_domain}</span>
+              <span>${firstSeen}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterGames() {
+      const search = document.getElementById('search').value.toLowerCase();
+      const siteFilter = document.getElementById('siteFilter').value.toLowerCase();
+      const cards = document.querySelectorAll('.game-card');
+
+      cards.forEach(card => {
+        const name = card.getAttribute('data-name');
+        const site = card.getAttribute('data-site');
+
+        const matchesSearch = !search || name.includes(search);
+        const matchesSite = !siteFilter || site.includes(siteFilter);
+
+        card.style.display = (matchesSearch && matchesSite) ? 'block' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>
